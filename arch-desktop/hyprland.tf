@@ -35,7 +35,7 @@ resource "host_link" "hypr_config" {
   depends_on = [
     # The private session guard uses GTK layer-shell and Python GObject, which
     # are direct runtime dependencies of these managed desktop packages.
-    host_package_aur.waybar,
+    host_package_pacman.waybar,
     host_package_pacman.blueman,
     host_package_pacman.jq,
     host_package_pacman.hyprland,
