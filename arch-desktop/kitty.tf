@@ -13,5 +13,6 @@ resource "host_link" "kitty_config" {
 
   depends_on = [
     host_package_pacman.kitty,
+    host_package_aur.font_kosugi_maru,
   ]
 }
