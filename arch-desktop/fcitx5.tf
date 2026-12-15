@@ -1,5 +1,5 @@
 # Input method framework, autostarted via `fcitx5 -d` on hyprland.start. The
-# hangul engine provides Korean input; the gtk/qt modules wire it into toolkits
+# hangul/mozc engines provide Korean/Japanese input; gtk/qt wire them into toolkits
 # and configtool is the settings GUI.
 resource "host_package_pacman" "fcitx5" {
   name = "fcitx5"
@@ -7,6 +7,10 @@ resource "host_package_pacman" "fcitx5" {
 
 resource "host_package_pacman" "fcitx5_hangul" {
   name = "fcitx5-hangul"
+}
+
+resource "host_package_pacman" "fcitx5_mozc" {
+  name = "fcitx5-mozc"
 }
 
 resource "host_package_pacman" "fcitx5_gtk" {
@@ -41,10 +45,11 @@ resource "host_file" "fcitx5_profile" {
   depends_on = [
     host_package_pacman.fcitx5,
     host_package_pacman.fcitx5_hangul,
+    host_package_pacman.fcitx5_mozc,
   ]
 }
 
-# F9 remains explicit: excluding Hangul_Hanja reserves that key for quickphrase.
+# F9 remains explicit: Hangul_Hanja is reserved for Korean/Japanese selection.
 resource "host_file" "fcitx5_hangul_config" {
   path    = "~/.config/fcitx5/conf/hangul.conf"
   content = format("%s\n", file("${path.module}/fcitx5/conf/hangul.conf"))

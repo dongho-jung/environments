@@ -1,5 +1,5 @@
 # Remap Caps Lock to F17. Fcitx exposes that key as Launch8 and uses it as the
-# Korean input toggle, leaving the physical Hangul key free to bind elsewhere.
+# English/selected-language toggle, leaving Hangul and Hanja free for shortcuts.
 resource "host_package_pacman" "keyd" {
   name = "keyd"
 }

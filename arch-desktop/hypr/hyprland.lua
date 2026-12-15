@@ -943,12 +943,18 @@ end
 updateCaptureBinds(hl.get_current_submap())
 hl.on("keybinds.submap", updateCaptureBinds)
 
--- Keyboard-driven clicking: the Hangul key opens wl-wysiwyc, which labels the
+-- Hanja selects Korean/Japanese; Caps Lock (keyd's Launch8) toggles the selected
+-- language with English. Hangul opens Fcitx's emoji/quickphrase picker.
+bind("Hangul_Hanja", hl.dsp.exec_cmd("bash \"$HOME/.config/hypr/toggle-input-language.sh\""), "입력 · 한국어/일본어 선택")
+-- Mozc consumes bare Hangul before quickphrase sees it. Send the existing
+-- quickphrase shortcut explicitly so the picker also opens in Japanese mode.
+bind("Hangul", sendKeyTap("SUPER", "semicolon"), "입력 · 이모지/기호 선택")
+
+-- Keyboard-driven clicking: SUPER+Hangul opens wl-wysiwyc, which labels the
 -- focused window's clickable elements; typing a label puts the pointer on it,
--- then - clicks and = right-clicks. IME toggling lives on Launch8 (keyd maps
--- capslock to f17), so this key is free. The tool cancels a running overlay
+-- then - clicks and = right-clicks. The tool cancels a running overlay
 -- when it is launched again, which makes this key a toggle.
-bind("Hangul", hl.dsp.exec_cmd("\"$HOME/projects/wl-wysiwyc/target/release/wl-wysiwyc\""), "마우스 · 키보드로 클릭 (wl-wysiwyc)")
+bind(mainMod .. " + Hangul", hl.dsp.exec_cmd("\"$HOME/projects/wl-wysiwyc/target/release/wl-wysiwyc\""), "마우스 · 키보드로 클릭 (wl-wysiwyc)")
 
 
 --------------------------------
