@@ -19,7 +19,13 @@ terraform -chdir=mac-air apply
 - 공통 설정은 `mac-desktop` 파일로 연결한다. 링크를 편집하면 양쪽이 바뀐다.
   Air에서만 바꾸려면 해당 링크를 복사본으로 교체한다. 기존 셸 이력은
   `~/projects/shell-history/mac-desktop`에서 계속 읽고 쓴다.
-- 언어 우선순위(영어, 일본어), Karabiner와 Claude 설정은 Air에서 따로 관리한다.
+- Karabiner와 Hammerspoon은 Desktop 설정을 공유한다. Shift 등 보조키가
+  눌린 상태에서도 Caps Lock은 영어와 마지막 한글·일본어 입력기를 전환한다.
+  Fn을 단독으로 누르면 한글과 일본어를 전환한다.
+- `o`는 Codex를 승인 요청과 샌드박스 없이, `c`는 Claude Code를 권한 확인
+  없이 실행한다. 두 명령은 현재 작업 폴더에서 실행되며, Air에서는
+  `agents_override.tf`가 두 도구의 전역 지침을 `agent-instructions.md`에 연결한다.
+- 언어 우선순위(영어, 일본어)와 Claude 설정은 Air에서 따로 관리한다.
   OpenVPN Connect는 설치된 경우에만 로그인 항목을 관리한다.
 - 추가 개인 저장소는 Git에서 제외한 `mac-air/terraform.tfvars.json`에
   `{"additional_projects": ["example"]}` 형식으로 지정한다. 목록에서 빼도
