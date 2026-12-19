@@ -3,6 +3,28 @@
 
 일부 기능들은 [dongho-jung/scripts](https://github.com/dongho-jung/scripts)에 의존
 
+## mac-air
+
+MacBook Air에서 처음 설치할 때는 `BOOTSTRAP_PROFILE=mac-air ./bootstrap.sh`를
+실행한다. 아래 mac-desktop과 같은 설치 절차를 쓴다. 이후 `./bootstrap.sh`는
+기존 로컬 state가 있는 프로필을 선택한다. 같은 계정에 두 프로필을 함께
+적용하지 않는다. state가 없으면 기본값은 `mac-desktop`이다.
+
+```sh
+terraform -chdir=mac-air init
+terraform -chdir=mac-air plan
+terraform -chdir=mac-air apply
+```
+
+- 공통 설정은 `mac-desktop` 파일로 연결한다. 링크를 편집하면 양쪽이 바뀐다.
+  Air에서만 바꾸려면 해당 링크를 복사본으로 교체한다. 기존 셸 이력은
+  `~/projects/shell-history/mac-desktop`에서 계속 읽고 쓴다.
+- 언어 우선순위(영어, 일본어), Karabiner와 Claude 설정은 Air에서 따로 관리한다.
+  OpenVPN Connect는 설치된 경우에만 로그인 항목을 관리한다.
+- 추가 개인 저장소는 Git에서 제외한 `mac-air/terraform.tfvars.json`에
+  `{"additional_projects": ["example"]}` 형식으로 지정한다. 목록에서 빼도
+  로컬 체크아웃은 삭제하지 않는다. 기기 이전 시 이 목록은 별도로 옮긴다.
+
 ## mac-desktop
 
 새로 민 맥에서는 `bootstrap.sh` 하나면 된다.
