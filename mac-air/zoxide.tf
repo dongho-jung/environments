@@ -1,0 +1,1 @@
+../mac-desktop/zoxide.tf

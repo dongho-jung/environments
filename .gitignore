@@ -8,6 +8,7 @@
 *.db
 terraform.tfstate
 terraform.tfstate.*
+mac-air/terraform.tfvars.json
 mac-desktop/users/dongho/packages/codex/config.toml
 automatic_backups/
 mac-mini-asahi/waybar/openvpn-1password.conf
