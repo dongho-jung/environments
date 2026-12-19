@@ -40,3 +40,17 @@ resource "host_mac_settings" "hammerspoon" {
 
   depends_on = [host_package_brew.hammerspoon]
 }
+
+resource "host_mac_settings" "bettertouchtool" {
+  groups = {
+    "com.hegenberg.BetterTouchTool" = {
+      BTTDisableListStyleView     = true
+      BTTRemoteEnabled            = false
+      tpThreeFingerDoubleTapDelay = 0.5
+      twoFingerDoubleTapDelay     = 0.5
+      useAppleRemotePlugin        = false
+    }
+  }
+
+  depends_on = [host_package_brew.bettertouchtool]
+}
