@@ -9,8 +9,11 @@ function run(argv) {
         trigger_app_bundle_identifier: "BT.G",
     }
     const read = () => JSON.parse(btt.get_triggers(scope))
-    const matches = t => t.BTTEnabled === 1 && t.BTTShortcutToSend === "55,13" &&
-        !t.BTTAdditionalActions?.length
+    // BTT omits both flags when their value is the default (enabled).
+    const enabled = flag => flag === undefined || flag === 1 || flag === true
+    const matches = t => enabled(t.BTTEnabled) && enabled(t.BTTEnabled2) &&
+        t.BTTShortcutToSend === "55,13" && !t.BTTAdditionalActions?.length &&
+        !t.BTTActionsToExecute?.length
 
     let triggers = read()
     if (argv[0] === "remove") {
