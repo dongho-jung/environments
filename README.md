@@ -25,8 +25,18 @@ terraform -chdir=mac-air apply
 - `o`는 Codex를 승인 요청과 샌드박스 없이, `c`는 Claude Code를 권한 확인
   없이 실행한다. 두 명령은 현재 작업 폴더에서 실행되며, Air에서는
   `agents_override.tf`가 두 도구의 전역 지침을 `agent-instructions.md`에 연결한다.
-- 언어 우선순위(영어, 일본어)와 Claude 설정은 Air에서 따로 관리한다.
-  OpenVPN Connect는 설치된 경우에만 로그인 항목을 관리한다.
+- Desktop과 같은 일본어 표시 언어와 일본 지역 설정을 쓴다. 일본어 로마자,
+  한글 두벌식, ABC를 사용할 수 있다. 표시 언어 변경은 앱에 따라 다시
+  실행하거나 로그아웃한 뒤 반영된다.
+- Homebrew로 Kosugi Maru를 설치하고 Fontconfig의 일본어 요청과 iTerm2 두
+  프로필의 가나·한자·일본어 문장부호에 적용한다. iTerm2는 다음 실행부터
+  설정을 읽는다. macOS 메뉴와 자체 폰트를 지정한 앱은 기존 글꼴을 쓴다.
+- BetterTouchTool에서 세 손가락을 아래로 쓸면 `⌘W`를 보낸다. 처음에는
+  BetterTouchTool의 손쉬운 사용 권한과 터미널의 자동화 권한을 허용한다.
+  `osascript -l JavaScript mac-air/swipe-down.js check`로 매핑을 확인한다.
+  규칙을 지웠다면 `check` 대신 `install`로 복구할 수 있다.
+- Claude 설정은 Air에서 따로 관리한다. OpenVPN Connect는 설치된 경우에만
+  로그인 항목을 관리한다.
 - 추가 개인 저장소는 Git에서 제외한 `mac-air/terraform.tfvars.json`에
   `{"additional_projects": ["example"]}` 형식으로 지정한다. 목록에서 빼도
   로컬 체크아웃은 삭제하지 않는다. 기기 이전 시 이 목록은 별도로 옮긴다.
