@@ -54,3 +54,14 @@ resource "host_mac_settings" "bettertouchtool" {
 
   depends_on = [host_package_brew.bettertouchtool]
 }
+
+resource "host_mac_settings" "text_and_appearance" {
+  groups = {
+    NSGlobalDomain = {
+      KB_DoubleQuoteOption = "“abc”"
+      KB_SingleQuoteOption = "‘abc’"
+      NSUserQuotesArray    = ["“", "”", "‘", "’"]
+      NSGlassTintAmount    = 0.5
+    }
+  }
+}
