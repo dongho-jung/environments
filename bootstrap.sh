@@ -70,7 +70,7 @@ usage: bootstrap.sh [--plan] [--skip-github-key] [--help]
   --help              show this message
 
 environment:
-  BOOTSTRAP_PROFILE            directory to converge (default: mac-desktop)
+  BOOTSTRAP_PROFILE            directory to converge (reuse local state, otherwise mac-desktop)
   BOOTSTRAP_GITHUB_KEY_WAIT    seconds to wait for the key paste (default: 900)
 EOF
 }
@@ -321,22 +321,29 @@ ensure_terraform() {
 
 # --- checkout ---------------------------------------------------------------
 
-resolve_checkout() {
+select_checkout() {
     local here=${BASH_SOURCE[0]:-}
+    checkout=$default_checkout
     if [[ -n $here && -f $here ]]; then
         local dir
         dir=$(cd -- "$(dirname -- "$here")" && pwd -P)
         if [[ -f $dir/$profile_dir/main.tf ]]; then
             checkout=$dir
-            [[ $checkout == "$default_checkout" ]] ||
-                warn "running from $checkout; host_git_repo.environments still manages $default_checkout"
-            align_origin_remote
-            return 0
         fi
     fi
 
-    checkout=$default_checkout
-    if [[ ! -d $checkout/.git ]]; then
+    # A second local state would manage the same account and login items.
+    if [[ -z ${BOOTSTRAP_PROFILE:-} && -s $checkout/mac-air/terraform.tfstate ]]; then
+        [[ ! -s $checkout/mac-desktop/terraform.tfstate ]] ||
+            die "Both Mac profiles have state. Set BOOTSTRAP_PROFILE to select one."
+        profile_dir=mac-air
+    fi
+}
+
+ensure_checkout() {
+    [[ $checkout == "$default_checkout" ]] ||
+        warn "running from $checkout; host_git_repo.environments still manages $default_checkout"
+    if [[ ! -e $checkout/.git ]]; then
         step "Cloning environments into $checkout"
         mkdir -p "$(dirname -- "$checkout")"
         if [[ $github_key_ready == true ]]; then
@@ -398,6 +405,7 @@ summary() {
 }
 
 main() {
+    select_checkout
     preflight
     announce
     start_sudo_session
@@ -407,7 +415,7 @@ main() {
     ensure_command_line_tools
     ensure_homebrew
     ensure_terraform
-    resolve_checkout
+    ensure_checkout
     run_terraform
     summary
 }
