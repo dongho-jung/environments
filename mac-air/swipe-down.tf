@@ -1,5 +1,7 @@
 resource "host_mac_login_item" "bettertouchtool" {
   path = host_package_brew.bettertouchtool.app_path
+
+  depends_on = [host_mac_settings.bettertouchtool]
 }
 
 resource "terraform_data" "swipe_down" {

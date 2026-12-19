@@ -44,8 +44,10 @@ resource "host_mac_settings" "hammerspoon" {
 resource "host_mac_settings" "bettertouchtool" {
   groups = {
     "com.hegenberg.BetterTouchTool" = {
-      BTTDisableListStyleView     = true
-      BTTRemoteEnabled            = false
+      BTTDisableListStyleView = true
+      BTTRemoteEnabled        = false
+      # BetterTouchTool removes its login item at startup unless this is set.
+      launchOnStartup             = true
       tpThreeFingerDoubleTapDelay = 0.5
       twoFingerDoubleTapDelay     = 0.5
       useAppleRemotePlugin        = false
