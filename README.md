@@ -71,6 +71,11 @@ Terraform, 클론, `terraform init`/`apply`까지 알아서 간다. 여러 번 �
 선언돼 있어서, 무엇이 빠졌고 어느 창에서 켜야 하는지는 Terraform이 알려준다.
 상태까지 읽으려면 터미널에 전체 디스크 접근 권한이 필요하다.
 
+`~/.zshrc`는 Terraform이 통째로 관리한다. 다른 도구가 덧붙인 줄은 다음
+apply에서 지워지므로 남길 줄은 선언에 넣는다. 공개하면 안 되는 줄은 Git에서
+제외한 `mac-desktop/terraform.tfvars.json`에
+`{"local_zshrc_lines": ["export EXAMPLE=1"]}` 형식으로 적는다.
+
 `--plan`은 apply 대신 plan에서 멈추고, 나머지 옵션은 `./bootstrap.sh --help`.
 
 ## arch-desktop
