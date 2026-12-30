@@ -1,5 +1,9 @@
 # The native installer provides the `claude` CLI at ~/.local/bin/claude and keeps
 # it updated, so no Homebrew package is declared for it.
+resource "host_file_block" "claude_path" {
+  block   = host_file.zshrc.blocks.path
+  content = "export PATH=\"$HOME/.local/bin:$PATH\""
+}
 
 resource "host_file_block" "claude_aliases" {
   block   = host_file.zshrc.blocks.alias
