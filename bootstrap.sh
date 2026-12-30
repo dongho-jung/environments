@@ -28,7 +28,7 @@ homebrew_install=https://raw.githubusercontent.com/Homebrew/install/HEAD/install
 github_key_wait=${BOOTSTRAP_GITHUB_KEY_WAIT:-900}
 
 # Pinned from https://api.github.com/meta so the first clone never has to answer
-# an authenticity prompt. mac-desktop/ssh.tf keeps the same keys afterwards.
+# an authenticity prompt. mac-air/ssh.tf keeps the same keys afterwards.
 github_host_keys=(
     'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
     'github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg='

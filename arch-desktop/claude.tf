@@ -12,7 +12,7 @@ resource "host_package_aur" "claude_code" {
 # (2026-09-21) and failed every later apply, so Terraform installs a copy
 # instead and the repository file stays the source of truth: a setting changed
 # in a session shows up as a content diff here and is reverted on apply. Same
-# fix as mac-desktop/claude.tf.
+# fix as mac-air/claude.tf.
 resource "host_file" "claude_settings" {
   path    = "~/.claude/settings.json"
   content = file("${path.module}/claude/settings.json")

@@ -23,8 +23,8 @@ resource "host_mac_settings" "settings" {
       "com.apple.springing.enabled"        = true
       "com.apple.springing.delay"          = 0.5
       "com.apple.sound.beep.flash"         = 0
-      NSAutomaticCapitalizationEnabled     = true
-      NSAutomaticPeriodSubstitutionEnabled = true
+      NSAutomaticCapitalizationEnabled     = false
+      NSAutomaticPeriodSubstitutionEnabled = false
       NSWindowShouldDragOnGesture          = true
       AppleMiniaturizeOnDoubleClick        = false
     }

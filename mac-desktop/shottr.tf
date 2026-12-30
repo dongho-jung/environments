@@ -8,22 +8,22 @@ resource "host_mac_login_item" "shottr" {
 }
 
 # The panel settings as they are configured now. keyboard.tf turns the built-in
-# screenshot shortcuts off so these bindings own Cmd+Shift+3 and Cmd+Shift+4.
+# screenshot shortcuts off so these bindings own the Cmd+Shift combinations.
 # Update checks, the license vault, the telemetry queue and first-run flags are
 # app state, not configuration, and stay out.
 resource "host_mac_settings" "shottr" {
   groups = {
     "cc.ffitch.shottr" = {
-      # Carbon key codes: 18 is 3, 19 is 2, 20 is 4, 29 is 0. 768 is Cmd+Shift.
-      KeyboardShortcuts_fullscreen = "{\"carbonKeyCode\":18,\"carbonModifiers\":768}"
+      # Carbon key codes: 19 is 2, 20 is 4, 29 is 0. 768 is Cmd+Shift.
+      KeyboardShortcuts_fullscreen = false
       KeyboardShortcuts_area       = "{\"carbonModifiers\":768,\"carbonKeyCode\":20}"
-      KeyboardShortcuts_scrolling  = "{\"carbonKeyCode\":19,\"carbonModifiers\":768}"
+      KeyboardShortcuts_scrolling  = "{\"carbonModifiers\":768,\"carbonKeyCode\":19}"
       KeyboardShortcuts_repeatArea = "{\"carbonModifiers\":768,\"carbonKeyCode\":29}"
       KeyboardShortcuts_ocr        = false
 
-      # A grab opens the editor and lands on the clipboard, never on disk.
+      # A grab only opens the editor. Esc there copies it to the clipboard.
       areaCaptureMode = "editor"
-      afterGrabCopy   = true
+      afterGrabCopy   = false
       afterGrabSave   = false
       afterGrabShow   = true
       copyOnEsc       = true

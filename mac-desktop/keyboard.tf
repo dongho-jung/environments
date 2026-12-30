@@ -1,9 +1,8 @@
 resource "host_mac_settings" "keyboard" {
   groups = {
     NSGlobalDomain = {
-      # F1-F12 drive brightness, volume and the rest directly. Fn is what
-      # reaches F1-F12 themselves, which Karabiner already remaps elsewhere.
-      "com.apple.keyboard.fnState" = false
+      # F1-F12 act as function keys. Hold Fn for brightness, volume and the rest.
+      "com.apple.keyboard.fnState" = true
     }
   }
 
@@ -18,8 +17,8 @@ resource "host_mac_settings" "keyboard" {
       merge  = true
 
       value = {
-        # Shottr owns Cmd+Shift+3 and Cmd+Shift+4, so the built-in screenshot
-        # shortcuts stay off and never race with it.
+        # Shottr takes the screenshots, so the built-in shortcuts stay off and
+        # never race with it.
         # Save picture of screen as a file.
         "28" = {
           enabled = false
@@ -49,15 +48,6 @@ resource "host_mac_settings" "keyboard" {
           enabled = false
           value = {
             parameters = [52, 21, 1441792]
-            type       = "standard"
-          }
-        }
-        # The Dock is permanently hidden by system.tf, so Cmd+Opt+D must not
-        # toggle it back.
-        "52" = {
-          enabled = false
-          value = {
-            parameters = [100, 2, 1572864]
             type       = "standard"
           }
         }
