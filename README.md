@@ -17,15 +17,17 @@ terraform -chdir=mac-air apply
 ```
 
 - 공통 설정은 `mac-desktop` 파일로 연결한다. 링크를 편집하면 양쪽이 바뀐다.
-  Air에서만 바꾸려면 해당 링크를 복사본으로 교체한다. 기존 셸 이력은
+  한쪽에서만 바꾸려면 먼저 Air의 해당 링크를 복사본으로 교체한다. 표시 언어,
+  키보드, 메뉴 막대 시계, Shottr, iTerm2, 오디오, SSH, Claude처럼 Desktop과
+  값이 다른 파일은 이미 복사본이다. 기존 셸 이력은
   `~/projects/shell-history/mac-desktop`에서 계속 읽고 쓴다.
-- Karabiner와 Hammerspoon은 Desktop 설정을 공유한다. Shift 등 보조키가
-  눌린 상태에서도 Caps Lock은 영어와 마지막 한글·일본어 입력기를 전환한다.
-  Fn을 단독으로 누르면 한글과 일본어를 전환한다.
+- Hammerspoon은 Desktop 설정을 공유하고 Karabiner 설정은 따로 둔다. Shift 등
+  보조키가 눌린 상태에서도 Caps Lock은 영어와 마지막 한글·일본어 입력기를
+  전환한다. Fn을 단독으로 누르면 한글과 일본어를 전환한다.
 - `o`는 Codex를 승인 요청과 샌드박스 없이, `c`는 Claude Code를 권한 확인
   없이 실행한다. 두 명령은 현재 작업 폴더에서 실행되며, Air에서는
   `agents_override.tf`가 두 도구의 전역 지침을 `agent-instructions.md`에 연결한다.
-- Desktop과 같은 일본어 표시 언어와 일본 지역 설정을 쓴다. 일본어 로마자,
+- 일본어 표시 언어와 일본 지역 설정을 쓴다. 일본어 로마자,
   한글 두벌식, ABC를 사용할 수 있다. 표시 언어 변경은 앱에 따라 다시
   실행하거나 로그아웃한 뒤 반영된다.
 - Homebrew로 Kosugi Maru를 설치하고 Fontconfig의 일본어 요청과 iTerm2 두
