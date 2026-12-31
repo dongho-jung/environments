@@ -88,6 +88,16 @@ resource "host_file" "global_gitignore" {
 resource "host_file" "git_allowed_signers" {
   path = "~/.config/git/allowed_signers"
 
+  # During rotation the public key is unknown at plan time. The host
+  # provider needs a known file layout before the key becomes available.
+  block {
+    name = "github"
+  }
+}
+
+resource "host_file_block" "github_signer" {
+  block = host_file.git_allowed_signers.blocks.github
+
   content = <<-EOT
     dongho971220@gmail.com ${trimspace(host_ssh_key.github.public_key)}
   EOT
@@ -95,6 +105,8 @@ resource "host_file" "git_allowed_signers" {
 
 resource "host_file" "gitconfig" {
   path = "~/.gitconfig"
+
+  depends_on = [host_file_block.github_signer]
 
   content = <<-EOT
     [user]
