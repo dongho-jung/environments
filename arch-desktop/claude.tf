@@ -5,6 +5,11 @@ resource "host_package_aur" "claude_code" {
   name = "claude-code"
 }
 
+resource "host_file_block" "claude_aliases" {
+  block   = host_file.zshrc.blocks.alias
+  content = "alias c='IS_DEMO=1 claude --ide --chrome --allow-dangerously-skip-permissions --effort max --permission-mode bypassPermissions'"
+}
+
 # Claude Code rewrites this file itself whenever a setting changes in a session
 # (/model, scroll speed, ...), and its atomic write resolves one level of the
 # symbolic link and replaces the provider's staged `current` link with a regular

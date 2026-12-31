@@ -48,18 +48,6 @@ resource "host_git_repo" "terraform_provider_host" {
   ]
 }
 
-resource "host_git_repo" "myriad" {
-  url  = "git@github.com:dongho-jung/myriad.git"
-  path = "${host_dir.projects.path}/myriad"
-
-  delete_on_destroy = false
-
-  depends_on = [
-    host_package_pacman.git,
-    host_ssh_config_host.github,
-  ]
-}
-
 resource "host_git_repo" "sunglass" {
   url  = "git@github.com:dongho-jung/sunglass.git"
   path = "${host_dir.projects.path}/sunglass"
@@ -70,17 +58,6 @@ resource "host_git_repo" "sunglass" {
     host_package_pacman.git,
     host_ssh_config_host.github,
   ]
-}
-
-# Myriad creates .ai-memory in every repository it opens and refuses to start
-# unless Git ignores it. Stable Myriad locks live outside worktrees and need no
-# repository-local ignore entry.
-resource "host_file" "global_gitignore" {
-  path = "~/.config/git/ignore"
-
-  content = <<-EOT
-    .ai-memory
-  EOT
 }
 
 # GitHub verifies signatures against the signing key registered on the
@@ -122,7 +99,6 @@ resource "host_file" "gitconfig" {
       editor = nvim
       autocrlf = input
       quotePath = false
-      excludesFile = ${host_file.global_gitignore.path_resolved}
     [commit]
       verbose = true
       gpgsign = true

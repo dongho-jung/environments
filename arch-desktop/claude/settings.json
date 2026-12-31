@@ -7,36 +7,6 @@
   "enabledPlugins": {
     "ralph-loop@claude-plugins-official": true
   },
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "myriad __inbox-hook",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "myriad __inbox-hook",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "myriad statusline --claude",
-    "padding": 0,
-    "refreshInterval": 1
-  },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto"
