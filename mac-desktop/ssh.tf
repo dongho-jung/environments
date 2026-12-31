@@ -13,15 +13,18 @@ output "github_ssh_key" {
   value       = host_ssh_key.github.public_key
 }
 
-# bootstrap.sh adds GitHub's published host keys to ~/.ssh/known_hosts before the
-# first clone, so nothing stops on an authenticity prompt.
+# bootstrap.sh pins GitHub's RSA host key in ~/.ssh/known_hosts before cloning.
 resource "host_ssh_config_host" "github" {
   host           = "github.com"
   identity_file  = host_ssh_key.github.path
   adopt_existing = true
 
   extra_options = {
-    AddKeysToAgent = "yes"
-    UseKeychain    = "yes"
+    AddKeysToAgent        = "yes"
+    UseKeychain           = "yes"
+    HostKeyAlgorithms     = "rsa-sha2-512,rsa-sha2-256"
+    KexAlgorithms         = "mlkem768x25519-sha256"
+    StrictHostKeyChecking = "yes"
+    UpdateHostKeys        = "no"
   }
 }

@@ -27,12 +27,15 @@ github_key_page=https://github.com/settings/ssh/new
 homebrew_install=https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
 github_key_wait=${BOOTSTRAP_GITHUB_KEY_WAIT:-900}
 
-# Pinned from https://api.github.com/meta so the first clone never has to answer
-# an authenticity prompt. mac-air/ssh.tf keeps the same keys afterwards.
-github_host_keys=(
-    'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
-    'github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg='
-    'github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk='
+# The pinned RSA key from https://api.github.com/meta uses SHA-2 signatures.
+github_host_key='github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk='
+github_ssh=(
+    ssh -F none -o BatchMode=yes -o ConnectTimeout=10
+    -o StrictHostKeyChecking=yes -o UpdateHostKeys=no
+    -o "UserKnownHostsFile=$HOME/.ssh/known_hosts"
+    -o "HostKeyAlgorithms=rsa-sha2-512,rsa-sha2-256"
+    -o KexAlgorithms=mlkem768x25519-sha256
+    -o IdentitiesOnly=yes -i "$ssh_key"
 )
 
 action=apply
@@ -93,6 +96,8 @@ done
 
 preflight() {
     [[ $(uname -s) == Darwin ]] || die "this bootstrap only covers macOS; on Arch use arch-desktop"
+    ssh -Q kex | grep -Fxq mlkem768x25519-sha256 ||
+        die "GitHub SSH requires an OpenSSH client with ML-KEM support (9.9 or newer)"
     [[ $EUID -ne 0 ]] || die "run as $expected_user, not root; Homebrew refuses a root install"
     [[ $(id -un) == "$expected_user" ]] ||
         die "$profile_dir/main.tf pins target_user = \"$expected_user\", but this shell is $(id -un)"
@@ -143,18 +148,16 @@ start_sudo_session() {
 # --- github -----------------------------------------------------------------
 
 ensure_github_known_hosts() {
-    step "Pinning GitHub's SSH host keys"
+    step "Pinning GitHub's RSA host key"
     local known_hosts=$HOME/.ssh/known_hosts
     mkdir -p "$HOME/.ssh"
     chmod 700 "$HOME/.ssh"
     [[ -f $known_hosts ]] || : >"$known_hosts"
     chmod 600 "$known_hosts"
 
-    local key
-    for key in "${github_host_keys[@]}"; do
-        grep -qxF "$key" "$known_hosts" || printf '%s\n' "$key" >>"$known_hosts"
-    done
-    good "~/.ssh/known_hosts answers the authenticity prompt up front"
+    grep -qxF "$github_host_key" "$known_hosts" ||
+        printf '%s\n' "$github_host_key" >>"$known_hosts"
+    good "GitHub host key is present in $known_hosts"
 }
 
 ensure_ssh_key() {
@@ -173,7 +176,7 @@ ensure_ssh_key() {
 
 github_ssh_works() {
     local out
-    out=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -T git@github.com 2>&1) || true
+    out=$("${github_ssh[@]}" -T git@github.com 2>&1) || true
     [[ $out == *"successfully authenticated"* ]]
 }
 
@@ -347,7 +350,10 @@ ensure_checkout() {
         step "Cloning environments into $checkout"
         mkdir -p "$(dirname -- "$checkout")"
         if [[ $github_key_ready == true ]]; then
-            git clone "$repo_ssh" "$checkout"
+            # The managed Host block does not exist on a fresh machine yet.
+            local ssh_command
+            printf -v ssh_command '%q ' "${github_ssh[@]}"
+            GIT_SSH_COMMAND=$ssh_command git clone "$repo_ssh" "$checkout"
         else
             git clone "$repo_https" "$checkout"
         fi
