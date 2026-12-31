@@ -21,7 +21,7 @@ repo_ssh=git@github.com:dongho-jung/environments.git
 profile_dir=${BOOTSTRAP_PROFILE:-mac-desktop}
 default_checkout=$HOME/projects/environments
 expected_user=dongho
-ssh_key=$HOME/.ssh/id_ed25519
+ssh_key=$HOME/.ssh/id_github_p384
 ssh_key_comment=dongho971220@gmail.com
 github_key_page=https://github.com/settings/ssh/new
 homebrew_install=https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
@@ -35,7 +35,8 @@ github_ssh=(
     -o "UserKnownHostsFile=$HOME/.ssh/known_hosts"
     -o "HostKeyAlgorithms=rsa-sha2-512,rsa-sha2-256"
     -o KexAlgorithms=mlkem768x25519-sha256
-    -o IdentitiesOnly=yes -i "$ssh_key"
+    -o IdentitiesOnly=yes -o PubkeyAcceptedAlgorithms=ecdsa-sha2-nistp384
+    -o "IdentityFile=$ssh_key"
 )
 
 action=apply
@@ -162,22 +163,33 @@ ensure_github_known_hosts() {
 
 ensure_ssh_key() {
     if [[ ! -f $ssh_key ]]; then
+        [[ ! -e $ssh_key.pub && ! -L $ssh_key.pub && ! -L $ssh_key ]] ||
+            die "missing private key for $ssh_key.pub; refusing to overwrite existing files"
         step "Creating $ssh_key"
         # host_ssh_key.github adopts an existing keypair, so creating it now
         # lets the key reach GitHub before the first apply needs it.
-        ssh-keygen -t ed25519 -C "$ssh_key_comment" -f "$ssh_key" -N '' -q
-        good "new ed25519 keypair"
+        ssh-keygen -t ecdsa -b 384 -C "$ssh_key_comment" -f "$ssh_key" -N '' -q
+        good "new GitHub ECDSA P-384 keypair"
     fi
 
-    [[ -f $ssh_key.pub ]] && return 0
-    ssh-keygen -y -f "$ssh_key" >"$ssh_key.pub" ||
-        die "$ssh_key has no readable public half; move it aside and re-run"
+    local derived
+    derived=$(ssh-keygen -y -f "$ssh_key" | awk '{print $1, $2}') ||
+        die "cannot read $ssh_key"
+    [[ $derived == "ecdsa-sha2-nistp384 "* ]] ||
+        die "$ssh_key must use ECDSA P-384"
+    if [[ -f $ssh_key.pub ]]; then
+        [[ $(awk '{print $1, $2}' "$ssh_key.pub") == "$derived" ]] ||
+            die "$ssh_key.pub does not match $ssh_key"
+    else
+        [[ ! -L $ssh_key.pub ]] || die "refusing to write through a broken public key link"
+        printf '%s %s\n' "$derived" "$ssh_key_comment" >"$ssh_key.pub"
+    fi
 }
 
 github_ssh_works() {
     local out
     out=$("${github_ssh[@]}" -T git@github.com 2>&1) || true
-    [[ $out == *"successfully authenticated"* ]]
+    [[ $out == *"Hi dongho-jung! You've successfully authenticated"* ]]
 }
 
 # gh is the shortcut for a machine that is already signed in - a re-run, or a
@@ -185,11 +197,11 @@ github_ssh_works() {
 # this, because Homebrew does not exist yet at this point in the run.
 register_key_with_gh() {
     command -v gh >/dev/null 2>&1 || return 1
-    gh auth status >/dev/null 2>&1 || return 1
+    [[ $(gh api --hostname github.com user --jq .login 2>/dev/null) == dongho-jung ]] || return 1
 
     local title
     title=$(scutil --get ComputerName 2>/dev/null || hostname -s)
-    gh ssh-key add "$ssh_key.pub" --title "$title" >/dev/null 2>&1 || return 1
+    GH_HOST=github.com gh ssh-key add "$ssh_key.pub" --title "$title P-384" >/dev/null 2>&1 || return 1
     github_ssh_works
 }
 

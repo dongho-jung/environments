@@ -3,9 +3,20 @@ resource "host_package_pacman" "openssh" {
 }
 
 resource "host_ssh_key" "github" {
-  path              = "~/.ssh/id_ed25519"
+  path              = "~/.ssh/id_github_p384"
+  type              = "ecdsa"
+  bits              = 384
   comment           = "dongho971220@gmail.com"
   delete_on_destroy = false
+
+  # The provider checks the key family when adopting a key, but takes the
+  # bit count from configuration. Check the actual public key as well.
+  lifecycle {
+    postcondition {
+      condition     = startswith(self.public_key, "ecdsa-sha2-nistp384 ")
+      error_message = "The GitHub SSH key must use ECDSA P-384."
+    }
+  }
 
   depends_on = [
     host_package_pacman.openssh,

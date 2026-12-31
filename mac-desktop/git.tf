@@ -8,6 +8,8 @@ resource "host_git_repo" "environments" {
   path = "${host_dir.projects.path}/environments"
 
   delete_on_destroy = false
+
+  depends_on = [host_ssh_config_host.github]
 }
 
 resource "host_git_repo" "shell_history" {
@@ -15,6 +17,8 @@ resource "host_git_repo" "shell_history" {
   path = "${host_dir.projects.path}/shell-history"
 
   delete_on_destroy = false
+
+  depends_on = [host_ssh_config_host.github]
 }
 
 resource "host_git_repo" "terraform_provider_host" {
@@ -22,6 +26,8 @@ resource "host_git_repo" "terraform_provider_host" {
   path = "${host_dir.projects.path}/terraform-provider-host"
 
   delete_on_destroy = false
+
+  depends_on = [host_ssh_config_host.github]
 }
 
 resource "host_git_repo" "vault" {
@@ -29,6 +35,8 @@ resource "host_git_repo" "vault" {
   path = "${host_dir.projects.path}/vault"
 
   delete_on_destroy = false
+
+  depends_on = [host_ssh_config_host.github]
 }
 
 resource "host_file" "gitconfig" {
