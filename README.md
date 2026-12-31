@@ -3,6 +3,26 @@
 
 일부 기능들은 [dongho-jung/scripts](https://github.com/dongho-jung/scripts)에 의존
 
+## GitHub SSH
+
+세 프로필 모두 GitHub 연결에 OpenSSH 9.9 이상의 `mlkem768x25519-sha256` 키 교환을
+요구한다. GitHub 서버는 고정한 RSA 공개키와 SHA-2 서명으로 확인한다. 사용자
+인증에는 기기마다 별도로 생성한 ECDSA P-384 키를 쓴다. P-384와 RSA는 양자내성
+서명으로 넘어가기 전까지 쓰는 방식이다. 다른 SSH 서버에 연결할 때는 Mac에서
+ML-KEM을 우선하고 서버가 지원하지 않으면 OpenSSH의 다른 방식을 허용한다.
+
+기존 기기를 전환할 때는 먼저 해당 프로필 디렉터리에서
+`terraform apply -target=host_ssh_key.github`로 새 키만 준비한다. 기존
+`~/.ssh/id_ed25519` 파일은 남는다. [GitHub SSH 키 설정](https://github.com/settings/keys)에
+그 기기의 `~/.ssh/id_github_p384.pub`를 Authentication Key로 등록한다.
+Arch는 같은 공개키를 Signing Key로도 등록한다.
+
+등록 후 Mac에서는 해당 프로필에서 `terraform apply -target=host_ssh_config_host.defaults`를
+실행한다. Arch에서는 `terraform apply -target=host_ssh_config_host.github -target=host_file.gitconfig`로
+SSH와 Git 서명을 함께 적용한다. Arch의 로컬 서명자 목록도 새 키로 바뀐다.
+저장소에서 `git ls-remote origin HEAD`로 접근을 확인하고 이전 키를 쓰는 다른
+작업이 없는지 확인한 뒤 GitHub에서 해당 기기의 이전 인증키만 삭제한다.
+
 ## mac-air
 
 MacBook Air에서 처음 설치할 때는 `BOOTSTRAP_PROFILE=mac-air ./bootstrap.sh`를
@@ -57,7 +77,7 @@ Terraform, 클론, `terraform init`/`apply`까지 알아서 간다. 여러 번 �
 
 - sudo 비밀번호 한 번. 그 뒤로는 백그라운드에서 timestamp를 갱신하므로
   Homebrew도 cask 설치도 프로바이더도 다시 묻지 않는다.
-- 만들어진 `~/.ssh/id_ed25519.pub`를 GitHub에 붙여넣기 한 번. 클립보드에
+- 만들어진 `~/.ssh/id_github_p384.pub`를 GitHub에 붙여넣기 한 번. 클립보드에
   복사해주고 브라우저도 열어주며, 등록될 때까지 기다렸다가 이어서 진행한다.
   private repo(`shell-history`, `vault`)와 거기로 HISTFILE을 넘기는
   `~/.zshrc`가 이 키에 걸려 있다.
@@ -80,5 +100,6 @@ apply에서 지워지므로 남길 줄은 선언에 넣는다. 공개하면 안 
 
 ## arch-desktop
 
-`dongho` 사용자로 `sudo -v && terraform apply`. 출력된 `github_ssh_key`를
-GitHub에 등록하면 private repo(`shell-history`)까지 붙는다.
+`dongho` 사용자로 `sudo -v && terraform apply -target=host_ssh_key.github`를 실행한다.
+출력된 `github_ssh_key`를 GitHub에 인증용과 서명용으로 각각 등록한 다음
+`terraform apply`를 실행하면 private repo(`shell-history`)까지 붙는다.
