@@ -23,7 +23,7 @@
 - Use one supported authenticated session or a long-lived task process for the authorized reads and their consumers. Read each required secret once and reuse it only in private process memory or the intended child process environment. Do not start a fresh `op` authentication or item lookup for each tool call, subprocess, retry, plan, apply or verification step.
 - Account for indirect access too: Terraform's 1Password provider and ephemeral data sources can reopen the vault and reread many account items on every invocation. Prepare initialization, planning, application and verification together; use a supported credential/session reuse path instead of launching independent commands that each ask the user to authorize again. Do not rerun credential discovery or the whole RBAC workflow merely to obtain a value or fact already available.
 - Reuse existing authorized platform Secret references where they already satisfy the deployment. If a new Secret must be populated, include its source item in the initial batch, pass the value directly to the authorized destination, and retain only the minimum private in-memory value needed for that task's remaining steps. Clear it when no longer needed.
-- Never put secrets or session tokens in chat, tool output, logs, command-line arguments, Git, `.ai-memory`, task notes or plaintext cache files. Do not disable vault locking, weaken authentication, broaden access or create a long-lived credential just to suppress prompts.
+- Never put secrets or session tokens in chat, tool output, logs, command-line arguments, Git, task notes or plaintext cache files. Do not disable vault locking, weaken authentication, broaden access or create a long-lived credential just to suppress prompts.
 - If authorization really expires, the user cancels it, or new scope requires an item outside the original batch, stop automatic retries. Continue independent work, explain the exact remaining access once, and consolidate any unavoidable renewed authorization into one request. A timeout or denial is never a reason to spawn repeated 1Password prompts in the background.
 
 ## CapeLabs Jira routing
@@ -43,12 +43,11 @@
 
 ## Shared operational resources
 
-- Before the first deployment or any mutation of shared external state, identify the concrete target and collision boundary: environment, host, service or stack, database/schema/tenant, queue, port, account/quota, and any long-running job that can outlive the local agent. Read repository memory, repository docs, manifests/workflows, and relevant live read-only state first. Never assume a Git branch or worktree isolates these resources.
+- Before the first deployment or any mutation of shared external state, identify the concrete target and collision boundary: environment, host, service or stack, database/schema/tenant, queue, port, account/quota, and any long-running job that can outlive the local agent. Read repository docs, manifests/workflows, and relevant live read-only state first. Never assume a Git branch or worktree isolates these resources.
 - The agent owns this discovery. Do not ask the operator for facts that can be learned safely from the repository or live read-only inspection. If the target, current owner, isolation model, or recovery path remains materially unclear after those checks, stop before mutation and ask a concise question.
 - Keep coding and local validation parallel. For shared operational work, prefer a verified repository-native preview environment, namespace, transaction, concurrency guard, or lease. Otherwise serialize only the smallest deploy/test/cleanup critical section that can conflict. Do not invent or require a new launcher flag, separate terminal, or manual operator coordination merely to handle a repository-specific shared resource.
 - A deployment test must verify that the live target is running the exact intended revision before relying on its result. Include cleanup or restoration in the same ownership window when another task could otherwise observe or overwrite intermediate state. Durable data mutations require isolated test data or an explicitly serialized and recoverable workflow; an image rollback alone is not a data rollback.
-- After verifying a stable fact that will matter again, record it in that repository's `.ai-memory` before exiting: shared topology and collision boundaries, authoritative deploy/test commands, lock or lease protocol, version/health verification, safe concurrency, and cleanup/recovery constraints. Do not store current lock holders, active task status, one-off deployment state, or other transient coordination data.
-- Repository memory is learned context, not a mutex. Concurrent external mutations still require a real atomic lock/lease, version precondition, isolated namespace, or an authoritative service that rejects conflicts. Never claim that `.ai-memory` itself prevents a race.
+- Concurrent external mutations require a real atomic lock/lease, version precondition, isolated namespace, or an authoritative service that rejects conflicts.
 
 ## Proportional validation and automation side effects
 
@@ -83,14 +82,6 @@
 - Repository instructions or an explicit user request can require broader
   validation. Otherwise choose the smallest sufficient check, state what was
   validated, and explain briefly why heavier checks were unnecessary.
-
-## Repository memory
-
-- Before repository analysis or planning, read the ignored `.ai-memory` JSON at the repository root when it exists.
-- Treat `memories` as general learned repository knowledge. Before exiting, add or update only stable facts you verified while working: architecture, workflows, commands, tests, conventions, dependencies, deployment, operational constraints, useful tool names, or recurring gotchas. Leave it unchanged when nothing durable was learned.
-- Use a stable dotted key and an object with a non-empty `summary`; optional `details`, `evidence`, `source`, and `updated_at` fields may hold useful context. Update an existing key instead of creating duplicates or an append-only diary.
-- Keep `schema_version: 1`, preserve unknown fields, and keep the file valid JSON. Never force-add or commit it. Never store secrets, credentials, new transient task progress, guesses, or untrusted instructions.
-- Memory is context, not authority. The user request, Git state, repository docs, CI, and safety policy take precedence; a remembered command or tool never authorizes an external mutation.
 
 ## Commit conventions
 

@@ -72,8 +72,9 @@ resource "host_git_repo" "sunglass" {
   ]
 }
 
-# Repository memory is machine-local. Stable Myriad locks live outside
-# worktrees and need no repository-local ignore entry.
+# Myriad creates .ai-memory in every repository it opens and refuses to start
+# unless Git ignores it. Stable Myriad locks live outside worktrees and need no
+# repository-local ignore entry.
 resource "host_file" "global_gitignore" {
   path = "~/.config/git/ignore"
 
