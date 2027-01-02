@@ -416,7 +416,11 @@ summary() {
     info "macOS still asks for these by hand - no script can approve them:"
     info "  * Karabiner-Elements: allow its background items and driver extension"
     info "  * BlackHole: allow the audio driver, then re-run to build the multi-output device"
-    info "  * Hammerspoon, KeyCastr, Shottr, BetterTouchTool: Accessibility / Input Monitoring"
+    if [[ $profile_dir == mac-air ]]; then
+        info "  * Hammerspoon, KeyCastr, Shottr, BetterTouchTool: Accessibility / Input Monitoring"
+    else
+        info "  * KeyCastr, Shottr: Input Monitoring / Screen Recording"
+    fi
     info "  * Docker Desktop: its privileged helper on first launch"
     printf '\n'
     info "Re-run ./bootstrap.sh after granting them to converge the rest."

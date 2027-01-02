@@ -41,7 +41,7 @@ terraform -chdir=mac-air apply
   키보드, 메뉴 막대 시계, Shottr, iTerm2, 오디오, SSH, Claude처럼 Desktop과
   값이 다른 파일은 이미 복사본이다. 기존 셸 이력은
   `~/projects/shell-history/mac-desktop`에서 계속 읽고 쓴다.
-- Hammerspoon은 Desktop 설정을 공유하고 Karabiner 설정은 따로 둔다. Shift 등
+- Hammerspoon·BetterTouchTool·Karabiner 설정은 Air에서 따로 둔다. Shift 등
   보조키가 눌린 상태에서도 Caps Lock은 영어와 마지막 한글·일본어 입력기를
   전환한다. Fn을 단독으로 누르면 한글과 일본어를 전환한다.
 - `o`는 Codex를 승인 요청과 샌드박스 없이, `c`는 Claude Code를 권한 확인
@@ -84,8 +84,8 @@ Terraform, 클론, `terraform init`/`apply`까지 알아서 간다. 여러 번 �
 
 `github.com` 호스트 키는 미리 박아두니 authenticity yes/no는 나오지 않는다.
 앱이 깔린 뒤 macOS가 직접 띄우는 승인(Karabiner 드라이버 확장, BlackHole
-오디오 드라이버, Hammerspoon·KeyCastr·Shottr·BetterTouchTool 손쉬운 사용 및
-입력 모니터링, Docker Desktop 권한 도우미)은 스크립트가 대신 눌러줄 수 없다.
+오디오 드라이버, KeyCastr·Shottr 입력 모니터링 및 화면 기록, Docker Desktop 권한
+도우미)은 스크립트가 대신 눌러줄 수 없다.
 허용한 다음 `./bootstrap.sh`를 다시 돌리면 나머지가 수렴한다. 손쉬운 사용과
 입력 모니터링 같은 개인정보 보호 권한은 `mac-desktop/permissions.tf`에
 선언돼 있어서, 무엇이 빠졌고 어느 창에서 켜야 하는지는 Terraform이 알려준다.

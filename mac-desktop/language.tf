@@ -1,8 +1,7 @@
 # The system runs in English with the Japan region, and the keyboard cycles ABC,
-# 2-set Korean, and Japanese romaji. hammerspoon/input-switch.lua selects those
-# sources through the native shortcut declared in input-source.tf, from the
-# F16/F17 keys Karabiner produces. The list below is what that script expects to
-# find enabled.
+# 2-set Korean, and Japanese romaji through the native shortcut declared in
+# input-source.tf, driven from the F16/F17 keys Karabiner produces. The list
+# below is the enabled set expected at login.
 #
 # macOS reads the enabled sources when a session starts. A change here applies
 # after logging out and back in, and the running input daemon can rewrite the

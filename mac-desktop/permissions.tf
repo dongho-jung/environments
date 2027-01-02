@@ -16,15 +16,6 @@ resource "host_mac_permission" "iterm2_full_disk_access" {
   depends_on = [host_package_brew.iterm2]
 }
 
-# Input switching breaks without this: hammerspoon/input-switch.lua sends the
-# native input-source shortcut from the F16/F17 keys Karabiner produces.
-resource "host_mac_permission" "hammerspoon_accessibility" {
-  service = "accessibility"
-  client  = "org.hammerspoon.Hammerspoon"
-
-  depends_on = [host_package_brew.hammerspoon]
-}
-
 # Karabiner remaps Fn and Caps Lock from Karabiner-Core-Service, the process
 # macOS lists under Accessibility in Karabiner-Elements 16. The non-privileged
 # agents that older versions listed under Input Monitoring no longer run, and
@@ -50,12 +41,4 @@ resource "host_mac_permission" "keycastr_input_monitoring" {
   required = false
 
   depends_on = [host_package_brew.keycastr]
-}
-
-resource "host_mac_permission" "bettertouchtool_accessibility" {
-  service  = "accessibility"
-  client   = "com.hegenberg.BetterTouchTool"
-  required = false
-
-  depends_on = [host_package_brew.bettertouchtool]
 }

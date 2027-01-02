@@ -6,8 +6,9 @@ resource "host_mac_settings" "input_source_shortcut" {
       merge  = true
 
       value = {
-        # Hammerspoon uses the native switcher to activate the input method in
-        # the focused app. Direct TIS selection can update only the menu icon.
+        # Input-source switching uses the native switcher to activate the input
+        # method in the focused app. Direct TIS selection can update only the
+        # menu icon.
         "61" = {
           enabled = true
           value = {
